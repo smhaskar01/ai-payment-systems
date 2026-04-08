@@ -1,17 +1,86 @@
-research_task:
+analyze_transaction_task:
   description: >
-    Conduct a thorough research about {topic}
-    Make sure you find any interesting and relevant information given
-    the current year is {current_year}.
-  expected_output: >
-    A list with 10 bullet points of the most relevant information about {topic}
-  agent: researcher
+    Analyze the following payment transaction for fraud indicators.
 
-reporting_task:
-  description: >
-    Review the context you got and expand each topic into a full section for a report.
-    Make sure the report is detailed and contains any and all relevant information.
+    TRANSACTION DETAILS:
+    - Transaction ID: {transaction_id}
+    - Amount: {amount} {currency}
+    - Merchant: {merchant_name} (Category: {merchant_category})
+    - Location: {transaction_location}
+    - Timestamp: {timestamp}
+    - Card Type: {card_type}
+    - Entry Method: {entry_method}
+    - Device: {device_type}
+
+    CARDHOLDER PROFILE:
+    - Customer ID: {customer_id}
+    - Account Age: {account_age_days} days
+    - Average Transaction Amount: {avg_transaction_amount} {currency}
+    - Home Country: {home_country}
+
+    Examine this transaction for: unusual amount vs. typical spend, merchant category
+    risk, geographic plausibility, entry method risk (card-not-present vs. chip),
+    and time-of-day anomalies. Document every suspicious indicator you find.
   expected_output: >
-    A fully fledged report with the main topics, each with a full section of information.
-    Formatted as markdown without '```'
-  agent: reporting_analyst
+    A structured transaction analysis report containing:
+    1. Transaction summary
+    2. List of suspicious indicators found (or "No indicators found" if clean)
+    3. Key risk factors with brief explanations
+    4. Initial suspicion level: CLEAN / SUSPICIOUS / HIGHLY_SUSPICIOUS
+  agent: transaction_analyst
+
+detect_patterns_task:
+  description: >
+    Analyze the behavioral pattern context for the transaction already examined.
+
+    RECENT TRANSACTION HISTORY (last 10 transactions):
+    {transaction_history}
+
+    VELOCITY METRICS:
+    - Transactions in last 1 hour: {txn_count_1h}
+    - Transactions in last 24 hours: {txn_count_24h}
+    - Unique merchants in last 24 hours: {unique_merchants_24h}
+    - Countries in last 7 days: {countries_last_7d}
+
+    Based on the transaction analyst's findings and this behavioral data, identify:
+    - Velocity anomalies (too many transactions in short time)
+    - Geographic impossibility (transactions in different countries too close in time)
+    - Spending pattern deviation (unusual merchant categories or amounts)
+    - Account takeover signals (sudden behavioral shift)
+  expected_output: >
+    A behavioral pattern analysis containing:
+    1. Pattern summary for this cardholder
+    2. Anomalies detected (velocity, geography, behavior)
+    3. Comparison to established baseline behavior
+    4. Pattern-based risk indicators
+    5. Confidence level in findings: LOW / MEDIUM / HIGH
+  agent: pattern_detector
+
+assess_fraud_risk_task:
+  description: >
+    Based on the transaction analysis and behavioral pattern reports from your team,
+    produce the final fraud risk assessment for transaction {transaction_id}.
+
+    Synthesize all findings to determine:
+    - An overall fraud risk score from 0 (definitely legitimate) to 100 (definitely fraud)
+    - Risk tier: LOW (0-25) / MEDIUM (26-50) / HIGH (51-75) / CRITICAL (76-100)
+    - Recommended action: APPROVE / REVIEW / BLOCK
+    - Primary fraud type if applicable (e.g., card-not-present fraud, account takeover,
+      identity theft, velocity fraud, geographic fraud)
+    - Explanation suitable for a compliance officer and customer service rep
+
+    Your assessment must be decisive. Do not hedge excessively. Make a clear call.
+  expected_output: >
+    A complete fraud risk assessment in the following JSON structure (no markdown fences):
+    {
+      "transaction_id": "<id>",
+      "risk_score": <0-100>,
+      "risk_tier": "<LOW|MEDIUM|HIGH|CRITICAL>",
+      "recommended_action": "<APPROVE|REVIEW|BLOCK>",
+      "fraud_type": "<type or null>",
+      "confidence": "<LOW|MEDIUM|HIGH>",
+      "summary": "<2-3 sentence human-readable summary>",
+      "key_indicators": ["<indicator 1>", "<indicator 2>", ...],
+      "recommended_next_steps": ["<step 1>", "<step 2>", ...]
+    }
+  agent: fraud_risk_assessor

@@ -1,11 +1,14 @@
 [project]
 name = "fraud_detection_ai"
-version = "0.1.0"
-description = "fraud-detection-ai using crewAI"
-authors = [{ name = "Your Name", email = "you@example.com" }]
+version = "1.0.0"
+description = "AI Fraud Detection & Payment Monitoring System — Multi-agent pipeline using CrewAI + GPT-4o"
+authors = [{ name = "Rohan Kathe" }]
 requires-python = ">=3.10,<3.14"
 dependencies = [
-    "crewai[tools]==1.9.3"
+    "crewai[tools]==1.9.3",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-dotenv>=1.0.0",
 ]
 
 [project.scripts]
@@ -14,7 +17,7 @@ run_crew = "fraud_detection_ai.main:run"
 train = "fraud_detection_ai.main:train"
 replay = "fraud_detection_ai.main:replay"
 test = "fraud_detection_ai.main:test"
-run_with_trigger = "fraud_detection_ai.main:run_with_trigger"
+serve = "fraud_detection_ai.api:serve"
 
 [build-system]
 requires = ["hatchling"]
