@@ -1,14 +1,37 @@
 from crewai import Agent, Crew, Process, Task, LLM
 from crewai.project import CrewBase, agent, crew, task
 from crewai.agents.agent_builder.base_agent import BaseAgent
+from crewai_tools import MCPServerAdapter
+from mcp import StdioServerParameters
 from typing import List
+import os
+
+
+def _get_mcp_tools():
+    """
+    Connect to the Payment Transaction MCP Server via stdio
+    and return its tools for use by CrewAI agents.
+    """
+    server_params = StdioServerParameters(
+        command="uv",
+        args=[
+            "run", "python", "-m", "fraud_detection_ai.mcp_server"
+        ],
+        env={**os.environ},
+    )
+    adapter = MCPServerAdapter(server_params)
+    return adapter
 
 
 @CrewBase
 class FraudDetectionAi():
     """
     AI Fraud Detection & Payment Monitoring System
-    Multi-agent pipeline: transaction analysis -> pattern detection -> risk assessment
+
+    Three-agent sequential pipeline:
+      1. Transaction Analyst  — fetches & examines the payment via MCP tools
+      2. Pattern Detector     — fetches history & checks behavioral anomalies
+      3. Fraud Risk Assessor  — synthesizes findings into a risk verdict
     """
 
     agents: List[BaseAgent]
@@ -19,20 +42,24 @@ class FraudDetectionAi():
 
     @agent
     def transaction_analyst(self) -> Agent:
+        mcp_adapter = _get_mcp_tools()
         return Agent(
             config=self.agents_config['transaction_analyst'],
             llm=self._get_llm(),
+            tools=mcp_adapter.tools,
             verbose=True,
-            max_iter=3,
+            max_iter=5,
         )
 
     @agent
     def pattern_detector(self) -> Agent:
+        mcp_adapter = _get_mcp_tools()
         return Agent(
             config=self.agents_config['pattern_detector'],
             llm=self._get_llm(),
+            tools=mcp_adapter.tools,
             verbose=True,
-            max_iter=3,
+            max_iter=5,
         )
 
     @agent
@@ -65,12 +92,6 @@ class FraudDetectionAi():
 
     @crew
     def crew(self) -> Crew:
-        """
-        Sequential pipeline:
-        1. Transaction Analyst examines the payment
-        2. Pattern Detector checks behavioral anomalies
-        3. Fraud Risk Assessor produces the final verdict
-        """
         return Crew(
             agents=self.agents,
             tasks=self.tasks,

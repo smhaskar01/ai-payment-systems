@@ -1,5 +1,8 @@
 """
 AI Fraud Detection & Payment Monitoring System — REST API
+
+Agents fetch transaction data themselves via the MCP server.
+The API only needs to pass a transaction_id.
 """
 import json
 import re
@@ -10,16 +13,18 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from fraud_detection_ai.main import analyze_transaction, SAMPLE_TRANSACTIONS
+from fraud_detection_ai.main import analyze_transaction, DEMO_TRANSACTIONS
 
 app = FastAPI(
     title="AI Fraud Detection & Payment Monitoring API",
     description=(
         "Multi-agent AI system powered by CrewAI + GPT-4o that analyzes payment "
-        "transactions for fraud risk. Three specialized agents work in sequence: "
-        "Transaction Analyst → Pattern Detector → Fraud Risk Assessor."
+        "transactions for fraud risk. Three specialized agents work in sequence:\n\n"
+        "**Transaction Analyst** → fetches transaction via MCP tools, examines for red flags\n\n"
+        "**Pattern Detector** → fetches customer history via MCP, checks behavioral anomalies\n\n"
+        "**Fraud Risk Assessor** → synthesizes findings into a structured risk verdict"
     ),
-    version="1.0.0",
+    version="2.0.0",
 )
 
 app.add_middleware(
@@ -34,30 +39,12 @@ app.add_middleware(
 # Request / Response models
 # ---------------------------------------------------------------------------
 
-class TransactionRequest(BaseModel):
-    transaction_id: str = Field(..., example="TXN-2024-001")
-    amount: str = Field(..., example="4850.00")
-    currency: str = Field(default="USD", example="USD")
-    merchant_name: str = Field(..., example="ElectroWorld Dubai")
-    merchant_category: str = Field(..., example="Electronics")
-    transaction_location: str = Field(..., example="Dubai, UAE")
-    timestamp: str = Field(default_factory=lambda: datetime.now().isoformat())
-    card_type: str = Field(..., example="Visa Credit")
-    entry_method: str = Field(..., example="Card Not Present (Online)")
-    device_type: str = Field(default="Unknown", example="Mobile Browser")
-    customer_id: str = Field(..., example="CUST-78234")
-    account_age_days: str = Field(..., example="1825")
-    avg_transaction_amount: str = Field(..., example="85.50")
-    home_country: str = Field(..., example="United States")
-    transaction_history: str = Field(
-        default="[]",
-        description="JSON string of recent transactions",
-        example='[{"id": "TXN-0001", "amount": 92.50, "merchant": "Walmart", "location": "New York, USA"}]'
+class AnalyzeRequest(BaseModel):
+    transaction_id: str = Field(
+        ...,
+        description="ID of the transaction to analyze. Must exist in the payment store.",
+        example="TXN-2024-001-SUSP",
     )
-    txn_count_1h: str = Field(default="1", example="3")
-    txn_count_24h: str = Field(default="2", example="8")
-    unique_merchants_24h: str = Field(default="1", example="7")
-    countries_last_7d: str = Field(default="United States", example="United States")
 
 
 class FraudAssessmentResponse(BaseModel):
@@ -81,11 +68,17 @@ class FraudAssessmentResponse(BaseModel):
 def root():
     return {
         "service": "AI Fraud Detection & Payment Monitoring System",
-        "version": "1.0.0",
-        "status": "operational",
+        "version": "2.0.0",
+        "architecture": "CrewAI multi-agent pipeline with MCP transaction data server",
+        "agents": [
+            "Transaction Analyst — fetches & examines transaction via MCP",
+            "Pattern Detector — fetches history & checks behavioral patterns via MCP",
+            "Fraud Risk Assessor — synthesizes findings into risk verdict",
+        ],
         "endpoints": {
-            "analyze": "POST /analyze — Analyze a transaction for fraud",
+            "analyze": "POST /analyze — Analyze a transaction by ID",
             "demo": "POST /demo/{scenario} — Run a pre-built demo scenario",
+            "transactions": "GET /transactions — List all transactions in the store",
             "scenarios": "GET /scenarios — List available demo scenarios",
             "docs": "GET /docs — Interactive API documentation",
         },
@@ -99,59 +92,89 @@ def health():
 
 @app.get("/scenarios", tags=["Demo"])
 def list_scenarios():
-    """List available pre-built demo transaction scenarios."""
+    """List available pre-built demo scenarios."""
     return {
         "scenarios": [
             {
                 "name": "suspicious",
+                "transaction_id": DEMO_TRANSACTIONS["suspicious"],
                 "description": "High-value transaction in UAE while cardholder is normally in USA. Avg spend $85, attempted charge $4,850.",
             },
             {
                 "name": "clean",
+                "transaction_id": DEMO_TRANSACTIONS["clean"],
                 "description": "Normal grocery purchase consistent with cardholder's established spending patterns.",
             },
             {
                 "name": "velocity",
-                "description": "Multiple high-value gaming platform purchases within 35 minutes — classic card testing / velocity fraud.",
+                "transaction_id": DEMO_TRANSACTIONS["velocity"],
+                "description": "Multiple high-value gaming platform purchases within 35 minutes — classic velocity fraud.",
             },
         ]
     }
 
 
+@app.get("/transactions", tags=["Data"])
+def list_transactions():
+    """
+    List all transactions available in the MCP payment store.
+    These are the transaction IDs you can pass to POST /analyze.
+    """
+    import subprocess, json as _json, sys
+    try:
+        # Call the MCP server's list_transactions directly for the API response
+        from fraud_detection_ai.mcp_server import _load_data
+        data = _load_data()
+        return {
+            "count": len(data["transactions"]),
+            "transactions": [
+                {
+                    "transaction_id": t["transaction_id"],
+                    "scenario": t["scenario"],
+                    "amount": f"{t['amount']} {t['currency']}",
+                    "merchant": t["merchant_name"],
+                    "location": t["transaction_location"],
+                    "customer_id": t["customer_id"],
+                }
+                for t in data["transactions"]
+            ]
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.post("/demo/{scenario}", response_model=FraudAssessmentResponse, tags=["Demo"])
 def run_demo(scenario: str):
     """
-    Run fraud analysis on a pre-built demo scenario.
-    Use this to quickly test the system without constructing a full transaction payload.
+    Run the multi-agent fraud analysis on a pre-built demo scenario.
+
+    Agents will use MCP tools to fetch the transaction data themselves.
     """
-    if scenario not in SAMPLE_TRANSACTIONS:
+    if scenario not in DEMO_TRANSACTIONS:
         raise HTTPException(
             status_code=404,
-            detail=f"Scenario '{scenario}' not found. Available: {list(SAMPLE_TRANSACTIONS.keys())}"
+            detail=f"Scenario '{scenario}' not found. Available: {list(DEMO_TRANSACTIONS.keys())}"
         )
-
     try:
-        result = analyze_transaction(SAMPLE_TRANSACTIONS[scenario])
+        result = analyze_transaction(DEMO_TRANSACTIONS[scenario])
         return _parse_crew_result(result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
 
 @app.post("/analyze", response_model=FraudAssessmentResponse, tags=["Analysis"])
-def analyze(transaction: TransactionRequest):
+def analyze(request: AnalyzeRequest):
     """
-    Analyze a payment transaction for fraud risk using the multi-agent AI pipeline.
+    Analyze a payment transaction for fraud risk.
 
-    The system runs three specialized AI agents in sequence:
-    1. **Transaction Analyst** — examines the transaction details for red flags
-    2. **Pattern Detector** — checks behavioral anomalies vs. cardholder history
-    3. **Fraud Risk Assessor** — produces the final risk score and recommendation
+    Pass a `transaction_id` — the agents will fetch the full transaction
+    details and customer history from the MCP payment store themselves,
+    then run the three-stage analysis pipeline.
 
-    Returns a structured fraud assessment with risk score (0-100), risk tier,
-    recommended action (APPROVE/REVIEW/BLOCK), and key indicators.
+    Use `GET /transactions` to see available transaction IDs.
     """
     try:
-        result = analyze_transaction(transaction.model_dump())
+        result = analyze_transaction(request.transaction_id)
         return _parse_crew_result(result)
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
@@ -164,7 +187,6 @@ def analyze(transaction: TransactionRequest):
 def _parse_crew_result(crew_result) -> FraudAssessmentResponse:
     raw = str(crew_result)
 
-    # Try to extract JSON from the crew output
     parsed = None
     json_match = re.search(r'\{[\s\S]*"transaction_id"[\s\S]*\}', raw)
     if json_match:
@@ -187,7 +209,6 @@ def _parse_crew_result(crew_result) -> FraudAssessmentResponse:
             raw_output=raw,
         )
 
-    # Fallback: return raw output wrapped in response
     return FraudAssessmentResponse(
         transaction_id="unknown",
         risk_score=0,
