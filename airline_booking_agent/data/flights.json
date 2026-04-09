@@ -1,0 +1,414 @@
+{
+  "flights": [
+    {
+      "flight_id": "FL001",
+      "flight_number": "BA0178",
+      "airline": "British Airways",
+      "origin": "LHR",
+      "destination": "JFK",
+      "departure": "2026-04-15T08:30:00",
+      "arrival": "2026-04-15T11:45:00",
+      "duration_minutes": 435,
+      "stops": 0,
+      "aircraft": "Boeing 777-300ER",
+      "price_economy": 450.0,
+      "price_business": 1850.0,
+      "price_first": 4200.0,
+      "seats_economy": 8,
+      "seats_business": 3,
+      "seats_first": 2,
+      "meal_included": true,
+      "baggage_allowance_kg": 23
+    },
+    {
+      "flight_id": "FL002",
+      "flight_number": "AA0100",
+      "airline": "American Airlines",
+      "origin": "LHR",
+      "destination": "JFK",
+      "departure": "2026-04-15T11:00:00",
+      "arrival": "2026-04-15T14:20:00",
+      "duration_minutes": 440,
+      "stops": 0,
+      "aircraft": "Boeing 787-9",
+      "price_economy": 380.0,
+      "price_business": 1620.0,
+      "price_first": null,
+      "seats_economy": 15,
+      "seats_business": 5,
+      "seats_first": 0,
+      "meal_included": true,
+      "baggage_allowance_kg": 23
+    },
+    {
+      "flight_id": "FL003",
+      "flight_number": "VS0003",
+      "airline": "Virgin Atlantic",
+      "origin": "LHR",
+      "destination": "JFK",
+      "departure": "2026-04-15T14:30:00",
+      "arrival": "2026-04-15T18:00:00",
+      "duration_minutes": 450,
+      "stops": 0,
+      "aircraft": "Airbus A350-1000",
+      "price_economy": 310.0,
+      "price_business": 1400.0,
+      "price_first": null,
+      "seats_economy": 20,
+      "seats_business": 7,
+      "seats_first": 0,
+      "meal_included": true,
+      "baggage_allowance_kg": 23
+    },
+    {
+      "flight_id": "FL004",
+      "flight_number": "EK0004",
+      "airline": "Emirates",
+      "origin": "LHR",
+      "destination": "DXB",
+      "departure": "2026-04-15T09:15:00",
+      "arrival": "2026-04-15T20:30:00",
+      "duration_minutes": 435,
+      "stops": 0,
+      "aircraft": "Airbus A380",
+      "price_economy": 520.0,
+      "price_business": 2200.0,
+      "price_first": 5500.0,
+      "seats_economy": 30,
+      "seats_business": 10,
+      "seats_first": 4,
+      "meal_included": true,
+      "baggage_allowance_kg": 30
+    },
+    {
+      "flight_id": "FL005",
+      "flight_number": "LH0902",
+      "airline": "Lufthansa",
+      "origin": "JFK",
+      "destination": "FRA",
+      "departure": "2026-04-16T22:00:00",
+      "arrival": "2026-04-17T12:15:00",
+      "duration_minutes": 495,
+      "stops": 0,
+      "aircraft": "Airbus A340-600",
+      "price_economy": 420.0,
+      "price_business": 1750.0,
+      "price_first": 3800.0,
+      "seats_economy": 12,
+      "seats_business": 4,
+      "seats_first": 2,
+      "meal_included": true,
+      "baggage_allowance_kg": 23
+    },
+    {
+      "flight_id": "FL006",
+      "flight_number": "SQ0021",
+      "airline": "Singapore Airlines",
+      "origin": "SIN",
+      "destination": "LHR",
+      "departure": "2026-04-15T23:55:00",
+      "arrival": "2026-04-16T06:00:00",
+      "duration_minutes": 785,
+      "stops": 0,
+      "aircraft": "Boeing 777-300ER",
+      "price_economy": 650.0,
+      "price_business": 2800.0,
+      "price_first": 6500.0,
+      "seats_economy": 5,
+      "seats_business": 8,
+      "seats_first": 3,
+      "meal_included": true,
+      "baggage_allowance_kg": 30
+    }
+  ],
+  "airports": {
+    "LHR": {
+      "name": "London Heathrow Airport",
+      "city": "London",
+      "country": "United Kingdom",
+      "timezone": "Europe/London",
+      "terminals": [
+        "T2",
+        "T3",
+        "T4",
+        "T5"
+      ]
+    },
+    "JFK": {
+      "name": "John F. Kennedy International Airport",
+      "city": "New York",
+      "country": "United States",
+      "timezone": "America/New_York",
+      "terminals": [
+        "T1",
+        "T2",
+        "T4",
+        "T5",
+        "T7",
+        "T8"
+      ]
+    },
+    "DXB": {
+      "name": "Dubai International Airport",
+      "city": "Dubai",
+      "country": "United Arab Emirates",
+      "timezone": "Asia/Dubai",
+      "terminals": [
+        "T1",
+        "T2",
+        "T3"
+      ]
+    },
+    "FRA": {
+      "name": "Frankfurt Airport",
+      "city": "Frankfurt",
+      "country": "Germany",
+      "timezone": "Europe/Berlin",
+      "terminals": [
+        "T1",
+        "T2"
+      ]
+    },
+    "SIN": {
+      "name": "Singapore Changi Airport",
+      "city": "Singapore",
+      "country": "Singapore",
+      "timezone": "Asia/Singapore",
+      "terminals": [
+        "T1",
+        "T2",
+        "T3",
+        "T4"
+      ]
+    }
+  },
+  "seat_maps": {
+    "FL001": {
+      "economy": [
+        "22A",
+        "22B",
+        "31C",
+        "31D",
+        "38E",
+        "38F",
+        "42A",
+        "45B"
+      ],
+      "business": [
+        "3A",
+        "3B",
+        "5C"
+      ],
+      "first": [
+        "1A",
+        "1B"
+      ]
+    },
+    "FL002": {
+      "economy": [
+        "20A",
+        "20B",
+        "20C",
+        "24D",
+        "24E",
+        "28A",
+        "30B",
+        "31C",
+        "32D",
+        "33E",
+        "34F",
+        "35A",
+        "36B",
+        "37C",
+        "38D"
+      ],
+      "business": [
+        "2A",
+        "2B",
+        "4C",
+        "4D",
+        "6A"
+      ],
+      "first": []
+    },
+    "FL003": {
+      "economy": [
+        "18C",
+        "21D",
+        "21E",
+        "21F",
+        "24A",
+        "24B",
+        "25C",
+        "26D",
+        "27E",
+        "28F",
+        "29A",
+        "30B",
+        "31C",
+        "32D",
+        "33E",
+        "34F",
+        "35A",
+        "36B",
+        "37C",
+        "38D",
+        "39E",
+        "40F"
+      ],
+      "business": [
+        "3A",
+        "3B",
+        "4C",
+        "4D",
+        "5A",
+        "5B",
+        "6C"
+      ],
+      "first": []
+    },
+    "FL004": {
+      "economy": [
+        "20A",
+        "20B",
+        "20C",
+        "20D",
+        "21E",
+        "21F",
+        "21G",
+        "21H",
+        "22A",
+        "22B",
+        "23C",
+        "23D",
+        "24E",
+        "24F",
+        "25G",
+        "26H",
+        "27A",
+        "27B",
+        "28C",
+        "29D",
+        "30E",
+        "31F",
+        "32G",
+        "33H",
+        "34A",
+        "35B",
+        "36C"
+      ],
+      "business": [
+        "5A",
+        "5B",
+        "5C",
+        "5D",
+        "6E",
+        "6F",
+        "7G",
+        "7H",
+        "8A",
+        "8B"
+      ],
+      "first": [
+        "1A",
+        "1B",
+        "2C",
+        "2D"
+      ]
+    },
+    "FL005": {
+      "economy": [
+        "22A",
+        "22B",
+        "25C",
+        "25D",
+        "28E",
+        "28F",
+        "31A",
+        "32B",
+        "33C",
+        "35D",
+        "36E",
+        "37F"
+      ],
+      "business": [
+        "4A",
+        "4B",
+        "6C",
+        "6D"
+      ],
+      "first": [
+        "1A",
+        "2A"
+      ]
+    },
+    "FL006": {
+      "economy": [
+        "28A",
+        "28B",
+        "29C",
+        "31D",
+        "32E"
+      ],
+      "business": [
+        "4A",
+        "4B",
+        "5C",
+        "5D",
+        "6E",
+        "6F",
+        "7G",
+        "8A"
+      ],
+      "first": [
+        "1A",
+        "1B",
+        "2C"
+      ]
+    }
+  },
+  "bookings": [
+    {
+      "booking_id": "BK0001",
+      "flight_id": "FL004",
+      "flight_number": "EK0004",
+      "passenger_name": "Alice Johnson",
+      "seat": "22A",
+      "cabin_class": "economy",
+      "price_paid": 520.0,
+      "currency": "USD",
+      "status": "confirmed",
+      "booked_at": "2026-04-01T10:30:00",
+      "payment_method": "credit_card",
+      "payment_last4": "4242"
+    },
+    {
+      "booking_id": "BK3835",
+      "flight_id": "FL003",
+      "flight_number": "VS0003",
+      "passenger_name": "Jane Smith",
+      "seat": "18A",
+      "cabin_class": "economy",
+      "price_paid": 310.0,
+      "currency": "USD",
+      "status": "confirmed",
+      "booked_at": "2026-04-09T13:54:44.290454",
+      "payment_method": "credit_card",
+      "payment_last4": "4242"
+    },
+    {
+      "booking_id": "BK4191",
+      "flight_id": "FL003",
+      "flight_number": "VS0003",
+      "passenger_name": "Jane Smith",
+      "seat": "18B",
+      "cabin_class": "economy",
+      "price_paid": 310.0,
+      "currency": "USD",
+      "status": "confirmed",
+      "booked_at": "2026-04-09T13:55:25.756451",
+      "payment_method": "credit_card",
+      "payment_last4": "4242"
+    }
+  ]
+}

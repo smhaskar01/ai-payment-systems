@@ -1,0 +1,24 @@
+[project]
+name = "airline_booking_agent"
+version = "1.0.0"
+description = "Agentic AI Flight Booking System — LangGraph + LangChain + MCP"
+authors = [{ name = "Rohan Kathe" }]
+requires-python = ">=3.10,<3.14"
+dependencies = [
+    "langchain>=0.3.0",
+    "langchain-openai>=0.2.0",
+    "langgraph>=0.2.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "fastmcp>=2.0.0",
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.scripts]
+airline_booking_agent = "airline_booking_agent.main:run"
+serve = "airline_booking_agent.api:serve"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
